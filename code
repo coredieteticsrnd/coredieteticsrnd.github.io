@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CORE DIETETICS - Patient Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    h2 {
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      background: #28a745;
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <h2>CORE DIETETICS - Patient Registration</h2>
+
+  <form id="registrationForm">
+    <label>Name:</label>
+    <input type="text" name="name" required>
+
+    <label>Age:</label>
+    <input type="number" name="age" required>
+
+    <label>Gender:</label>
+    <select name="gender" required>
+      <option value="">-- Select --</option>
+      <option>Male</option>
+      <option>Female</option>
+    </select>
+
+    <label>Weight (kg):</label>
+    <input type="number" name="weight" required>
+
+    <label>Height (cm):</label>
+    <input type="number" name="height" required>
+
+    <label>Condition:</label>
+    <select name="condition" id="conditionBox" required>
+      <option value="">-- Select Condition --</option>
+      <option value="Diabetes">Diabetes</option>
+      <option value="Hypertension">Hypertension</option>
+      <option value="Obesity">Obesity</option>
+      <option value="Weight Loss">Weight Loss</option>
+      <option value="Weight Gain">Weight Gain</option>
+      <option value="General Wellness">General Wellness</option>
+    </select>
+
+    <label>Recommendation:</label>
+    <textarea id="recommendationBox" readonly></textarea>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMiVvLLkBHEaPKAgYVHMCRSEZ7nZgeqGFRjNTOALhGyIPywaGXmmFU01NS7HJPruxSLA/exec";
+    const API_KEY = "core_dietetics_2025_secretKEY_93u2hdf82";
+
+    const form = document.getElementById("registrationForm");
+    const conditionBox = document.getElementById("conditionBox");
+    const recommendationBox = document.getElementById("recommendationBox");
+
+    // Auto-generate recommendations based on condition
+    conditionBox.addEventListener("change", () => {
+      switch (conditionBox.value) {
+        case "Diabetes":
+          recommendationBox.value = "Follow a low glycemic index diet, control sugar intake, and monitor blood glucose regularly.";
+          break;
+        case "Hypertension":
+          recommendationBox.value = "Adopt a low-sodium diet, increase fruits and vegetables, avoid processed foods, and monitor blood pressure.";
+          break;
+        case "Obesity":
+          recommendationBox.value = "Calorie deficit with balanced meals, regular exercise, and limit sugary drinks.";
+          break;
+        case "Weight Loss":
+          recommendationBox.value = "Maintain a calorie deficit with healthy meals, regular workouts, and portion control.";
+          break;
+        case "Weight Gain":
+          recommendationBox.value = "Increase protein and calorie intake, strength training, and frequent balanced meals.";
+          break;
+        case "General Wellness":
+          recommendationBox.value = "Eat a balanced diet, stay hydrated, get enough sleep, and exercise regularly.";
+          break;
+        default:
+          recommendationBox.value = "";
+      }
+    });
+
+    // Handle form submit
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            apiKey: API_KEY,
+            name: form.name.value,
+            age: form.age.value,
+            gender: form.gender.value,
+            weight: form.weight.value,
+            height: form.height.value,
+            condition: form.condition.value,
+            recommendation: recommendationBox.value,
+            bmi: calculateBMI(form.weight.value, form.height.value),
+            bmiCategory: getBMICategory(calculateBMI(form.weight.value, form.height.value))
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.status === "ok") {
+          window.alert("✅ Registration saved successfully!");
+          form.reset();
+          recommendationBox.value = "";
+        } else {
+          window.alert("⚠️ Error: " + result.message);
+        }
+
+      } catch (error) {
+        window.alert("⚠️ Failed to connect: " + error);
+      }
+    });
+
+    // BMI Calculation
+    function calculateBMI(weight, height) {
+      const w = parseFloat(weight);
+      const h = parseFloat(height) / 100;
+      if (!w || !h) return "";
+      return (w / (h * h)).toFixed(2);
+    }
+
+    function getBMICategory(bmi) {
+      if (!bmi) return "";
+      if (bmi < 18.5) return "Underweight";
+      if (bmi < 24.9) return "Normal weight";
+      if (bmi < 29.9) return "Overweight";
+      return "Obese";
+    }
+  </script>
+</body>
+</html>
